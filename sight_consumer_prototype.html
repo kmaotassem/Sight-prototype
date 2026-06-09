@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sight — Consumer Individual Banking</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #F4F6FA; color: #1A1F36; }
+
+  /* NAV */
+  nav { background: #0D1B3E; padding: 0 40px; display: flex; align-items: center; justify-content: space-between; height: 64px; position: sticky; top: 0; z-index: 100; }
+  .nav-logo { color: #FFFFFF; font-size: 22px; font-weight: 700; letter-spacing: -0.5px; }
+  .nav-logo span { color: #4A9EFF; }
+  .nav-links { display: flex; gap: 8px; }
+  .nav-links a { color: rgba(255,255,255,0.65); text-decoration: none; font-size: 14px; padding: 8px 14px; border-radius: 6px; transition: all 0.15s; }
+  .nav-links a:hover, .nav-links a.active { color: #fff; background: rgba(255,255,255,0.1); }
+  .nav-cta { background: #4A9EFF; color: #fff; font-size: 13px; font-weight: 600; padding: 8px 18px; border-radius: 6px; border: none; cursor: pointer; }
+
+  /* HERO */
+  .hero { background: #0D1B3E; padding: 60px 40px 80px; text-align: center; }
+  .hero-eyebrow { display: inline-block; background: rgba(74,158,255,0.15); color: #4A9EFF; font-size: 12px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; padding: 6px 14px; border-radius: 20px; margin-bottom: 20px; border: 1px solid rgba(74,158,255,0.3); }
+  .hero h1 { color: #fff; font-size: 42px; font-weight: 700; line-height: 1.2; margin-bottom: 16px; max-width: 700px; margin-left: auto; margin-right: auto; }
+  .hero h1 em { color: #4A9EFF; font-style: normal; }
+  .hero p { color: rgba(255,255,255,0.65); font-size: 17px; max-width: 500px; margin: 0 auto 36px; line-height: 1.6; }
+  .hero-stats { display: flex; justify-content: center; gap: 48px; margin-top: 40px; }
+  .hero-stat { text-align: center; }
+  .hero-stat .num { color: #fff; font-size: 28px; font-weight: 700; }
+  .hero-stat .label { color: rgba(255,255,255,0.5); font-size: 12px; margin-top: 4px; }
+
+  /* PRODUCT TABS */
+  .product-tabs { background: #fff; border-bottom: 1px solid #E5E9F2; padding: 0 40px; display: flex; gap: 0; position: sticky; top: 64px; z-index: 90; overflow-x: auto; }
+  .product-tab { padding: 16px 20px; font-size: 14px; font-weight: 500; color: #6B7280; cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap; transition: all 0.15s; }
+  .product-tab:hover { color: #0D1B3E; }
+  .product-tab.active { color: #0D1B3E; border-bottom-color: #4A9EFF; font-weight: 600; }
+
+  /* MAIN CONTENT */
+  .main { max-width: 1120px; margin: 0 auto; padding: 36px 40px 80px; }
+
+  /* AI MATCH BANNER */
+  .ai-banner { background: linear-gradient(135deg, #0D1B3E 0%, #1A3A6E 100%); border-radius: 12px; padding: 24px 32px; margin-bottom: 32px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+  .ai-banner-left { display: flex; align-items: center; gap: 16px; }
+  .ai-icon { width: 44px; height: 44px; background: rgba(74,158,255,0.2); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+  .ai-banner h3 { color: #fff; font-size: 16px; font-weight: 600; }
+  .ai-banner p { color: rgba(255,255,255,0.6); font-size: 13px; margin-top: 2px; }
+  .ai-banner button { background: #4A9EFF; color: #fff; font-size: 13px; font-weight: 600; padding: 10px 20px; border-radius: 7px; border: none; cursor: pointer; white-space: nowrap; }
+
+  /* FILTERS */
+  .filter-bar { display: flex; gap: 10px; margin-bottom: 24px; flex-wrap: wrap; align-items: center; }
+  .filter-bar label { font-size: 13px; color: #6B7280; font-weight: 500; }
+  .filter-select { background: #fff; border: 1px solid #E5E9F2; border-radius: 7px; padding: 8px 14px; font-size: 13px; color: #1A1F36; cursor: pointer; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236B7280' d='M6 8L1 3h10z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; padding-right: 28px; }
+  .filter-chip { background: #fff; border: 1px solid #E5E9F2; border-radius: 20px; padding: 6px 14px; font-size: 13px; color: #6B7280; cursor: pointer; transition: all 0.15s; }
+  .filter-chip.active { background: #EBF4FF; border-color: #4A9EFF; color: #1A6DC8; font-weight: 500; }
+  .result-count { margin-left: auto; font-size: 13px; color: #6B7280; }
+
+  /* SORT BAR */
+  .sort-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .sort-bar span { font-size: 13px; color: #6B7280; }
+  .sort-options { display: flex; gap: 6px; }
+  .sort-btn { background: none; border: 1px solid #E5E9F2; border-radius: 6px; padding: 5px 12px; font-size: 12px; color: #6B7280; cursor: pointer; }
+  .sort-btn.active { background: #F4F6FA; border-color: #C9D3E8; color: #1A1F36; font-weight: 500; }
+
+  /* CARD */
+  .card { background: #fff; border-radius: 12px; border: 1px solid #E5E9F2; padding: 24px; margin-bottom: 14px; display: grid; grid-template-columns: 80px 1fr auto; gap: 20px; align-items: start; transition: box-shadow 0.15s, border-color 0.15s; }
+  .card:hover { border-color: #B3CCF5; box-shadow: 0 4px 16px rgba(13,27,62,0.08); }
+  .card.featured { border-color: #4A9EFF; border-width: 1.5px; }
+  .card.featured::before { content: '⭐ AI Match'; display: block; background: #EBF4FF; color: #1A6DC8; font-size: 11px; font-weight: 700; letter-spacing: 0.5px; padding: 4px 10px; border-radius: 4px; margin-bottom: 12px; grid-column: 1 / -1; width: fit-content; }
+
+  .bank-logo { width: 80px; height: 48px; background: #F4F6FA; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #6B7280; text-align: center; border: 1px solid #E5E9F2; }
+
+  .card-center h3 { font-size: 16px; font-weight: 600; color: #1A1F36; margin-bottom: 4px; }
+  .card-center .issuer { font-size: 13px; color: #6B7280; margin-bottom: 12px; }
+  .card-meta { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 12px; }
+  .card-meta-item { display: flex; flex-direction: column; }
+  .card-meta-item .m-label { font-size: 11px; color: #9CA3AF; text-transform: uppercase; letter-spacing: 0.5px; }
+  .card-meta-item .m-value { font-size: 15px; font-weight: 600; color: #1A1F36; margin-top: 2px; }
+  .card-meta-item .m-value.highlight { color: #0A8754; }
+  .card-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag { background: #F4F6FA; border: 1px solid #E5E9F2; border-radius: 4px; padding: 3px 9px; font-size: 11px; color: #6B7280; }
+  .tag.green { background: #ECFDF5; border-color: #A7F3D0; color: #065F46; }
+  .tag.blue { background: #EBF4FF; border-color: #BFDBFE; color: #1D4ED8; }
+
+  .card-right { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; min-width: 140px; }
+  .eligibility-badge { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 5px 12px; border-radius: 20px; }
+  .eligibility-badge.high { background: #ECFDF5; color: #065F46; }
+  .eligibility-badge.mid { background: #FFFBEB; color: #92400E; }
+  .btn-apply { background: #0D1B3E; color: #fff; font-size: 13px; font-weight: 600; padding: 10px 22px; border-radius: 7px; border: none; cursor: pointer; width: 100%; transition: background 0.15s; }
+  .btn-apply:hover { background: #1A3A6E; }
+  .btn-compare { background: #fff; color: #0D1B3E; font-size: 13px; font-weight: 500; padding: 8px 22px; border-radius: 7px; border: 1px solid #C9D3E8; cursor: pointer; width: 100%; transition: all 0.15s; }
+  .btn-compare:hover { background: #F4F6FA; }
+  .approval-rate { font-size: 11px; color: #9CA3AF; text-align: right; }
+
+  /* COMPARE TRAY */
+  .compare-tray { position: fixed; bottom: 0; left: 0; right: 0; background: #0D1B3E; padding: 16px 40px; display: flex; align-items: center; gap: 16px; z-index: 200; transform: translateY(100%); transition: transform 0.2s; }
+  .compare-tray.visible { transform: translateY(0); }
+  .tray-slots { display: flex; gap: 10px; flex: 1; }
+  .tray-slot { background: rgba(255,255,255,0.1); border: 1px dashed rgba(255,255,255,0.3); border-radius: 8px; padding: 8px 16px; font-size: 13px; color: rgba(255,255,255,0.5); min-width: 160px; }
+  .tray-slot.filled { background: rgba(74,158,255,0.2); border-color: #4A9EFF; color: #fff; }
+  .tray-compare-btn { background: #4A9EFF; color: #fff; font-size: 13px; font-weight: 600; padding: 10px 24px; border-radius: 7px; border: none; cursor: pointer; }
+  .tray-clear { color: rgba(255,255,255,0.5); font-size: 13px; cursor: pointer; background: none; border: none; }
+
+  /* MODAL */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 300; align-items: center; justify-content: center; padding: 20px; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: #fff; border-radius: 16px; width: 100%; max-width: 600px; max-height: 90vh; overflow-y: auto; }
+  .modal-header { padding: 24px 28px 20px; border-bottom: 1px solid #E5E9F2; display: flex; justify-content: space-between; align-items: flex-start; }
+  .modal-header h2 { font-size: 20px; font-weight: 700; color: #1A1F36; }
+  .modal-header p { font-size: 13px; color: #6B7280; margin-top: 4px; }
+  .modal-close { background: none; border: none; font-size: 22px; cursor: pointer; color: #9CA3AF; padding: 0 4px; }
+  .modal-body { padding: 24px 28px; }
+  .form-group { margin-bottom: 18px; }
+  .form-group label { display: block; font-size: 13px; font-weight: 500; color: #374151; margin-bottom: 6px; }
+  .form-group input, .form-group select { width: 100%; border: 1px solid #E5E9F2; border-radius: 8px; padding: 10px 14px; font-size: 14px; color: #1A1F36; background: #fff; transition: border-color 0.15s; }
+  .form-group input:focus, .form-group select:focus { outline: none; border-color: #4A9EFF; box-shadow: 0 0 0 3px rgba(74,158,255,0.15); }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .modal-footer { padding: 20px 28px; border-top: 1px solid #E5E9F2; display: flex; gap: 10px; justify-content: flex-end; }
+  .btn-secondary { background: #fff; color: #1A1F36; font-size: 14px; font-weight: 500; padding: 10px 20px; border-radius: 8px; border: 1px solid #E5E9F2; cursor: pointer; }
+  .btn-primary { background: #0D1B3E; color: #fff; font-size: 14px; font-weight: 600; padding: 10px 24px; border-radius: 8px; border: none; cursor: pointer; }
+  .eligibility-result { background: #ECFDF5; border: 1px solid #A7F3D0; border-radius: 10px; padding: 16px 20px; margin-top: 16px; }
+  .eligibility-result h4 { color: #065F46; font-size: 15px; font-weight: 600; }
+  .eligibility-result p { color: #047857; font-size: 13px; margin-top: 4px; }
+
+  /* SECTION HEADERS */
+  .section-header { margin-bottom: 20px; }
+  .section-header h2 { font-size: 22px; font-weight: 700; color: #1A1F36; }
+  .section-header p { font-size: 14px; color: #6B7280; margin-top: 4px; }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    .card { grid-template-columns: 1fr; }
+    .card-right { flex-direction: row; flex-wrap: wrap; align-items: center; }
+    .hero h1 { font-size: 28px; }
+    .hero-stats { gap: 24px; }
+    .main { padding: 20px; }
+    nav { padding: 0 20px; }
+    .nav-links { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">sight<span>.</span></div>
+  <div class="nav-links">
+    <a href="#" class="active">Consumer</a>
+    <a href="#">Commercial</a>
+    <a href="#">Merchant</a>
+    <a href="#">Lender</a>
+  </div>
+  <button class="nav-cta">Get Pre-Qualified</button>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-eyebrow">Consumer · Individual Banking</div>
+  <h1>Find your <em>best match</em><br>across every UAE bank</h1>
+  <p>AI-powered comparison of credit cards, loans, mortgages, and insurance — personalised to your profile in under 60 seconds.</p>
+  <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+    <button onclick="openModal()" style="background:#4A9EFF; color:#fff; font-size:15px; font-weight:600; padding:14px 30px; border-radius:8px; border:none; cursor:pointer;">Check My Eligibility Free</button>
+    <button style="background:rgba(255,255,255,0.1); color:#fff; font-size:15px; padding:14px 24px; border-radius:8px; border:1px solid rgba(255,255,255,0.2); cursor:pointer;">Browse All Products</button>
+  </div>
+  <div class="hero-stats">
+    <div class="hero-stat"><div class="num">20+</div><div class="label">Bank partners</div></div>
+    <div class="hero-stat"><div class="num">&lt;60s</div><div class="label">Pre-qualification</div></div>
+    <div class="hero-stat"><div class="num">AED 0</div><div class="label">Cost to compare</div></div>
+    <div class="hero-stat"><div class="num">6</div><div class="label">Product categories</div></div>
+  </div>
+</div>
+
+<!-- PRODUCT TABS -->
+<div class="product-tabs">
+  <div class="product-tab active" onclick="switchTab(this, 'credit-cards')">💳 Credit Cards</div>
+  <div class="product-tab" onclick="switchTab(this, 'personal-loans')">🏦 Personal Loans</div>
+  <div class="product-tab" onclick="switchTab(this, 'car-loans')">🚗 Car Loans</div>
+  <div class="product-tab" onclick="switchTab(this, 'mortgages')">🏠 Mortgages</div>
+  <div class="product-tab" onclick="switchTab(this, 'insurance')">🛡️ Insurance</div>
+  <div class="product-tab" onclick="switchTab(this, 'wealth')">📈 Wealth Starter</div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- AI BANNER -->
+  <div class="ai-banner">
+    <div class="ai-banner-left">
+      <div class="ai-icon">✦</div>
+      <div>
+        <h3>AI Matching Engine Active</h3>
+        <p>Tell us your spending pattern and we'll rank cards by your actual benefit — not just headline rates.</p>
+      </div>
+    </div>
+    <button onclick="openModal()">Match Me Now →</button>
+  </div>
+
+  <!-- SECTION HEADER -->
+  <div class="section-header">
+    <h2 id="section-title">Credit Cards</h2>
+    <p id="section-desc">Compare cashback, miles, and Islamic cards from 20+ UAE banks. Ranked by your estimated monthly benefit.</p>
+  </div>
+
+  <!-- FILTERS -->
+  <div class="filter-bar">
+    <label>Type:</label>
+    <div class="filter-chip active" onclick="toggleChip(this)">All</div>
+    <div class="filter-chip" onclick="toggleChip(this)">Cashback</div>
+    <div class="filter-chip" onclick="toggleChip(this)">Miles</div>
+    <div class="filter-chip" onclick="toggleChip(this)">Islamic</div>
+    <div class="filter-chip" onclick="toggleChip(this)">No Annual Fee</div>
+    <select class="filter-select" style="margin-left:8px;">
+      <option>Min Salary: Any</option>
+      <option>AED 5,000+</option>
+      <option>AED 8,000+</option>
+      <option>AED 15,000+</option>
+      <option>AED 25,000+</option>
+    </select>
+    <span class="result-count">14 results</span>
+  </div>
+
+  <!-- SORT -->
+  <div class="sort-bar">
+    <span>Sort by:</span>
+    <div class="sort-options">
+      <button class="sort-btn active">AI Match Score</button>
+      <button class="sort-btn">Best Cashback</button>
+      <button class="sort-btn">Lowest Fee</button>
+      <button class="sort-btn">Approval Rate</button>
+    </div>
+  </div>
+
+  <!-- CARDS -->
+  <div id="product-list">
+
+    <!-- Card 1 - Featured -->
+    <div class="card featured">
+      <div class="bank-logo">FAB<br><span style="font-size:9px;font-weight:400;">First Abu Dhabi</span></div>
+      <div class="card-center">
+        <h3>FAB Cashback Visa Infinite</h3>
+        <div class="issuer">First Abu Dhabi Bank · Visa Infinite</div>
+        <div class="card-meta">
+          <div class="card-meta-item"><span class="m-label">Cashback Rate</span><span class="m-value highlight">5%</span></div>
+          <div class="card-meta-item"><span class="m-label">Annual Fee</span><span class="m-value">AED 1,200</span></div>
+          <div class="card-meta-item"><span class="m-label">Min Salary</span><span class="m-value">AED 15,000</span></div>
+          <div class="card-meta-item"><span class="m-label">Est. Monthly Benefit</span><span class="m-value highlight">AED 312</span></div>
+        </div>
+        <div class="card-tags">
+          <span class="tag green">5% dining & travel</span>
+          <span class="tag green">2% all other spends</span>
+          <span class="tag blue">Airport lounge access</span>
+          <span class="tag">Contactless</span>
+          <span class="tag">Apple Pay</span>
+        </div>
+      </div>
+      <div class="card-right">
+        <div class="eligibility-badge high">✓ 87% likely eligible</div>
+        <button class="btn-apply" onclick="openModal()">Apply via Bank →</button>
+        <button class="btn-compare" onclick="addToCompare('FAB Cashback Visa Infinite')">+ Compare</button>
+        <div class="approval-rate">Verified approval rate: 74%</div>
+      </div>
+    </div>
+
+    <!-- Card 2 -->
+    <div class="card">
+      <div class="bank-logo">ENBD<br><span style="font-size:9px;font-weight:400;">Emirates NBD</span></div>
+      <div class="card-center">
+        <h3>Emirates NBD Skywards Infinite</h3>
+        <div class="issuer">Emirates NBD · Mastercard World Elite</div>
+        <div class="card-meta">
+          <div class="card-meta-item"><span class="m-label">Miles Rate</span><span class="m-value highlight">3 miles / AED</span></div>
+          <div class="card-meta-item"><span class="m-label">Annual Fee</span><span class="m-value">AED 2,000</span></div>
+          <div class="card-meta-item"><span class="m-label">Min Salary</span><span class="m-value">AED 25,000</span></div>
+          <div class="card-meta-item"><span class="m-label">Est. Monthly Benefit</span><span class="m-value highlight">AED 280</span></div>
+        </div>
+        <div class="card-tags">
+          <span class="tag green">3x miles on Emirates</span>
+          <span class="tag blue">Priority Pass lounge</span>
+          <span class="tag blue">Skywards Gold status path</span>
+          <span class="tag">Global entry credit</span>
+        </div>
+      </div>
+      <div class="card-right">
+        <div class="eligibility-badge high">✓ 91% likely eligible</div>
+        <button class="btn-apply" onclick="openModal()">Apply via Bank →</button>
+        <button class="btn-compare" onclick="addToCompare('ENBD Skywards Infinite')">+ Compare</button>
+        <div class="approval-rate">Verified approval rate: 68%</div>
+      </div>
+    </div>
+
+    <!-- Card 3 -->
+    <div class="card">
+      <div class="bank-logo">ADIB<br><span style="font-size:9px;font-weight:400;">Islamic</span></div>
+      <div class="card-center">
+        <h3>ADIB Cashback Covered Card</h3>
+        <div class="issuer">Abu Dhabi Islamic Bank · Visa Platinum · Shariah-Compliant</div>
+        <div class="card-meta">
+          <div class="card-meta-item"><span class="m-label">Cashback Rate</span><span class="m-value highlight">3%</span></div>
+          <div class="card-meta-item"><span class="m-label">Annual Fee</span><span class="m-value">AED 300</span></div>
+          <div class="card-meta-item"><span class="m-label">Min Salary</span><span class="m-value">AED 8,000</span></div>
+          <div class="card-meta-item"><span class="m-label">Est. Monthly Benefit</span><span class="m-value highlight">AED 195</span></div>
+        </div>
+        <div class="card-tags">
+          <span class="tag green">3% supermarkets & dining</span>
+          <span class="tag" style="background:#FFF7ED; border-color:#FED7AA; color:#9A3412;">☪ Shariah-Compliant</span>
+          <span class="tag">No interest charges</span>
+          <span class="tag">Takaful included</span>
+        </div>
+      </div>
+      <div class="card-right">
+        <div class="eligibility-badge mid">~ 62% likely eligible</div>
+        <button class="btn-apply" onclick="openModal()">Apply via Bank →</button>
+        <button class="btn-compare" onclick="addToCompare('ADIB Cashback Covered Card')">+ Compare</button>
+        <div class="approval-rate">Verified approval rate: 55%</div>
+      </div>
+    </div>
+
+    <!-- Card 4 -->
+    <div class="card">
+      <div class="bank-logo">DIB<br><span style="font-size:9px;font-weight:400;">Dubai Islamic</span></div>
+      <div class="card-center">
+        <h3>DIB Johara Visa Signature</h3>
+        <div class="issuer">Dubai Islamic Bank · Visa Signature · For Women</div>
+        <div class="card-meta">
+          <div class="card-meta-item"><span class="m-label">Cashback Rate</span><span class="m-value highlight">4%</span></div>
+          <div class="card-meta-item"><span class="m-label">Annual Fee</span><span class="m-value">AED 800</span></div>
+          <div class="card-meta-item"><span class="m-label">Min Salary</span><span class="m-value">AED 10,000</span></div>
+          <div class="card-meta-item"><span class="m-label">Est. Monthly Benefit</span><span class="m-value highlight">AED 240</span></div>
+        </div>
+        <div class="card-tags">
+          <span class="tag green">4% beauty & wellness</span>
+          <span class="tag blue">Free valet parking</span>
+          <span class="tag" style="background:#FFF7ED; border-color:#FED7AA; color:#9A3412;">☪ Shariah-Compliant</span>
+          <span class="tag">Spa discounts</span>
+        </div>
+      </div>
+      <div class="card-right">
+        <div class="eligibility-badge high">✓ 78% likely eligible</div>
+        <button class="btn-apply" onclick="openModal()">Apply via Bank →</button>
+        <button class="btn-compare" onclick="addToCompare('DIB Johara Visa Signature')">+ Compare</button>
+        <div class="approval-rate">Verified approval rate: 71%</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- LOAD MORE -->
+  <div style="text-align:center; margin-top:24px;">
+    <button style="background:#fff; border:1px solid #E5E9F2; border-radius:8px; padding:12px 32px; font-size:14px; color:#1A1F36; cursor:pointer;">Load 10 more results</button>
+  </div>
+
+</div>
+
+<!-- COMPARE TRAY -->
+<div class="compare-tray" id="compare-tray">
+  <span style="color:rgba(255,255,255,0.7); font-size:13px; white-space:nowrap;">Comparing:</span>
+  <div class="tray-slots">
+    <div class="tray-slot" id="slot-1">Select a card</div>
+    <div class="tray-slot" id="slot-2">Select a card</div>
+    <div class="tray-slot" id="slot-3">Select a card</div>
+  </div>
+  <button class="tray-compare-btn">Compare Now →</button>
+  <button class="tray-clear" onclick="clearCompare()">✕ Clear</button>
+</div>
+
+<!-- ELIGIBILITY MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <h2>Check Your Eligibility</h2>
+        <p>Free soft-pull check — no impact on your credit score</p>
+      </div>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <div id="form-step">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Monthly Salary (AED)</label>
+            <input type="number" placeholder="e.g. 15,000" id="salary-input">
+          </div>
+          <div class="form-group">
+            <label>Employment Type</label>
+            <select>
+              <option>Salaried — Private Sector</option>
+              <option>Salaried — Government</option>
+              <option>Self-Employed</option>
+              <option>Freelancer</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Nationality</label>
+            <select>
+              <option>UAE National</option>
+              <option>Expat — GCC</option>
+              <option>Expat — Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Years in UAE</label>
+            <select>
+              <option>Less than 1 year</option>
+              <option>1–3 years</option>
+              <option>3–5 years</option>
+              <option>5+ years</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Primary Spend Category</label>
+          <select>
+            <option>Dining & Entertainment</option>
+            <option>Travel & Airlines</option>
+            <option>Supermarkets & Groceries</option>
+            <option>Online Shopping</option>
+            <option>Fuel & Utilities</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Monthly Card Spend Estimate (AED)</label>
+          <input type="number" placeholder="e.g. 5,000">
+        </div>
+      </div>
+      <div id="result-step" style="display:none;">
+        <div class="eligibility-result">
+          <h4>✓ Pre-qualification Complete</h4>
+          <p>Based on your profile, 9 of 14 cards are a strong match. Your AI-ranked results are ready.</p>
+        </div>
+        <div style="margin-top:16px; background:#F4F6FA; border-radius:10px; padding:16px 20px;">
+          <p style="font-size:13px; color:#6B7280; margin-bottom:8px; font-weight:500;">Top Match</p>
+          <p style="font-size:16px; font-weight:600; color:#1A1F36;">FAB Cashback Visa Infinite</p>
+          <p style="font-size:13px; color:#0A8754; margin-top:2px;">Est. monthly benefit: <strong>AED 312</strong> based on your spend pattern</p>
+        </div>
+        <p style="font-size:12px; color:#9CA3AF; margin-top:12px;">Your results are ready on the main screen. Applying via Sight redirects you to the bank's official platform.</p>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn-primary" id="modal-btn" onclick="runEligibility()">Run Eligibility Check →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let compareItems = [];
+  let compareSlots = 0;
+
+  function switchTab(el, id) {
+    document.querySelectorAll('.product-tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    const titles = {
+      'credit-cards': ['Credit Cards', 'Compare cashback, miles, and Islamic cards from 20+ UAE banks.'],
+      'personal-loans': ['Personal Loans', 'Soft-pull pre-qualification surfaces matched offers based on salary and AECB score.'],
+      'car-loans': ['Car Loans', 'Auto finance across conventional and Islamic lenders with instant eligibility check.'],
+      'mortgages': ['Mortgages', 'End-to-end home finance comparison covering conventional and Islamic mortgages.'],
+      'insurance': ['Insurance', 'Single eligibility check surfaces car, health, and life insurance simultaneously.'],
+      'wealth': ['Wealth Starter', 'Comparison and onboarding for robo-advisors, fixed deposits, and savings accounts.']
+    };
+    document.getElementById('section-title').textContent = titles[id][0];
+    document.getElementById('section-desc').textContent = titles[id][1];
+  }
+
+  function toggleChip(el) {
+    el.classList.toggle('active');
+  }
+
+  function openModal() {
+    document.getElementById('modal').classList.add('open');
+    document.getElementById('form-step').style.display = 'block';
+    document.getElementById('result-step').style.display = 'none';
+    document.getElementById('modal-btn').textContent = 'Run Eligibility Check →';
+  }
+
+  function closeModal() {
+    document.getElementById('modal').classList.remove('open');
+  }
+
+  function runEligibility() {
+    document.getElementById('form-step').style.display = 'none';
+    document.getElementById('result-step').style.display = 'block';
+    document.getElementById('modal-btn').textContent = 'View My Matches →';
+    document.getElementById('modal-btn').onclick = closeModal;
+  }
+
+  function addToCompare(name) {
+    if (compareItems.includes(name)) return;
+    if (compareSlots >= 3) return;
+    compareItems.push(name);
+    compareSlots++;
+    const slot = document.getElementById('slot-' + compareSlots);
+    slot.textContent = name;
+    slot.classList.add('filled');
+    document.getElementById('compare-tray').classList.add('visible');
+  }
+
+  function clearCompare() {
+    compareItems = [];
+    compareSlots = 0;
+    for (let i = 1; i <= 3; i++) {
+      const slot = document.getElementById('slot-' + i);
+      slot.textContent = 'Select a card';
+      slot.classList.remove('filled');
+    }
+    document.getElementById('compare-tray').classList.remove('visible');
+  }
+
+  document.getElementById('modal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+</script>
+
+</body>
+</html>
